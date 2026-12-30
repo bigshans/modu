@@ -60,6 +60,9 @@ jobs:
           BUNDLE="build/linux/x64/release/bundle"
           mkdir -p dist "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" \
                    "$STAGE/usr/share/icons/hicolor/256x256/apps" \
+                   "$STAGE/usr/share/icons/hicolor/48x48/apps" \
+                   "$STAGE/usr/share/icons/hicolor/64x64/apps" \
+                   "$STAGE/usr/share/icons/hicolor/128x128/apps" \
                    "$STAGE/usr/lib/modu" "$RUNNER_TEMP/rpmbuild/SOURCES"
 
           # 运行文件放 /usr/lib/modu，/usr/bin/modu 做启动包装
