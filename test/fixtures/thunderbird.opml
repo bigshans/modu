@@ -1,0 +1,12 @@
+<opml version="1.0" xmlns:fz="urn:forumzilla:">
+  <head>
+    <title>导出 Thunderbird OPML - 博客和新闻收取点</title>
+    <dateCreated>Tue, 14 May 2024 15:18:45 GMT</dateCreated>
+  </head>
+  <body>
+    <outline title="The Vue Point">
+      <outline type="rss" title="The Vue Point" text="The Vue Point" version="RSS" fz:quickMode="false" fz:options="{&quot;version&quot;:2,&quot;updates&quot;:{&quot;enabled&quot;:true,&quot;updateMinutes&quot;:100,&quot;updateUnits&quot;:&quot;min&quot;,&quot;lastUpdateTime&quot;:1715694545593,&quot;lastDownloadTime&quot;:1711108047851,&quot;updatePeriod&quot;:&quot;&quot;,&quot;updateFrequency&quot;:&quot;&quot;,&quot;updateBase&quot;:&quot;&quot;},&quot;category&quot;:{&quot;enabled&quot;:true,&quot;prefixEnabled&quot;:true,&quot;prefix&quot;:&quot;vue&quot;}}" xmlUrl="https://blog.vuejs.org/feed.rss" htmlUrl="https://blog.vuejs.org"/></outline>
+    <outline title="阮一峰的网络日志">
+      <outline type="rss" title="阮一峰的网络日志" text="阮一峰的网络日志" version="RSS" fz:quickMode="false" fz:options="{&quot;version&quot;:2,&quot;updates&quot;:{&quot;enabled&quot;:true,&quot;updateMinutes&quot;:100,&quot;updateUnits&quot;:&quot;min&quot;,&quot;lastUpdateTime&quot;:1715694484623,&quot;lastDownloadTime&quot;:1715336106011,&quot;updatePeriod&quot;:&quot;&quot;,&quot;updateFrequency&quot;:&quot;&quot;,&quot;updateBase&quot;:&quot;&quot;},&quot;category&quot;:{&quot;enabled&quot;:true,&quot;prefixEnabled&quot;:true,&quot;prefix&quot;:&quot;tech&quot;}}" xmlUrl="https://www.ruanyifeng.com/blog/atom.xml" htmlUrl="http://www.ruanyifeng.com/blog/atom.xml"/></outline>
+  </body>
+</opml>

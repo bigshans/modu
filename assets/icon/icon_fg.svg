@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <!-- 纸页背景的极轻渐变，避免大面积死平 -->
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232128"/>
+      <stop offset="1" stop-color="#141317"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#FEFDFA"/>
+      <stop offset="1" stop-color="#F0ECE3"/>
+    </linearGradient>
+    <linearGradient id="seal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C4633A"/>
+      <stop offset="1" stop-color="#9E4726"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 底板 -->
+  
+
+  <g transform="translate(512,512) scale(0.66) translate(-512,-512)">
+  <!-- 后面那页：译文 -->
+  <g>
+    <rect x="386" y="286" width="420" height="536" rx="30" fill="url(#seal)"/>
+  </g>
+
+  <!-- 前面那页：原文 -->
+  <g>
+    
+    <rect x="252" y="228" width="420" height="536" rx="30" fill="url(#paper)"/>
+
+    <!-- 标题 -->
+    <rect x="312" y="316" width="252" height="34" rx="17" fill="#1C1B19" opacity="0.9"/>
+    <!-- 正文行 -->
+    <g fill="#1C1B19" opacity="0.22">
+      <rect x="312" y="404" width="300" height="20" rx="10"/>
+      <rect x="312" y="448" width="300" height="20" rx="10"/>
+      <rect x="312" y="492" width="204" height="20" rx="10"/>
+      <rect x="312" y="574" width="300" height="20" rx="10"/>
+      <rect x="312" y="618" width="248" height="20" rx="10"/>
+    </g>
+    <!-- 朱红印章：翻译的那一笔 -->
+    <rect x="312" y="676" width="64" height="22" rx="11" fill="#B3542C" opacity="0.92"/>
+  </g>
+  </g>
+</svg>

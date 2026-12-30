@@ -1,0 +1,93 @@
+# Maintainer: aerian
+#
+# 这是个「预编译包」：直接把 flutter build linux --release 出来的
+# bundle 目录打成 tar.gz，PKGBUILD 负责安装到 /opt 并配好桌面入口。
+#
+# 用法（推荐直接用仓库根目录的 build.sh，它会读 pubspec 改好 pkgver/pkgrel
+# 并在临时目录里跑 makepkg）：
+#   ./build.sh arch
+# 手动跑的话：
+#   cd packaging/arch
+#   ln -sf ../../dist/modu-$pkgver-linux-x64.tar.gz .   # 或者把 tar 拷过来
+#   makepkg -f
+#
+pkgname=modu
+pkgver=1.1.4
+pkgrel=1
+pkgdesc="墨读RSS：跨平台 RSS 阅读器（正文提取 + 翻译）"
+arch=('x86_64')
+url="https://github.com/aerian/modu"
+license=('MIT')
+# GTK 一系由 gtk3 带出来，这里把直接链接到的库都写上
+depends=(
+  'gtk3'
+  'glib2'
+  'sqlite3'
+  'dbus'
+  'libx11'
+  'fontconfig'
+  'freetype2'
+  'harfbuzz'
+  'pango'
+  'cairo'
+  'gdk-pixbuf2'
+  'at-spi2-core'
+  'libepoxy'
+  'libxml2'
+  'pcre2'
+  'zlib'
+  'systemd-libs'
+  # 内嵌浏览器（lib/ui/webview_host.dart）：WebKitGTK 4.1 + 嵌套 Wayland 合成器
+  'webkit2gtk-4.1'
+  'wayland'
+  'libxkbcommon'
+  'pixman'
+  'libglvnd'
+)
+# 托盘走 StatusNotifier（DBus），不需要 libappindicator
+optdepends=('noto-fonts-cjk: 更好的中文显示')
+provides=('modu')
+conflicts=('modu')
+options=('!strip')  # Flutter 的 AOT 产物不要动
+# 静态文件也放进 source，makepkg 才会把它们释放到 $srcdir
+source=(
+  "modu-$pkgver-linux-x64.tar.gz"
+  "modu.desktop"
+  "modu-256.png"
+  "modu-128.png"
+  "modu-64.png"
+  "modu-48.png"
+  "README.md"
+)
+# 本地包，tar 每次构建都变，这里不锁校验和
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  # 程序本体
+  install -d "$pkgdir/opt/modu"
+  cp -a "$srcdir/bundle/." "$pkgdir/opt/modu/"
+
+  # 命令行入口
+  install -d "$pkgdir/usr/bin"
+  cat > "$pkgdir/usr/bin/modu" <<'EOF'
+#!/bin/sh
+exec /opt/modu/modu "$@"
+EOF
+  chmod 755 "$pkgdir/usr/bin/modu"
+
+  # 桌面入口
+  install -Dm644 "$srcdir/modu.desktop" "$pkgdir/usr/share/applications/modu.desktop"
+
+  # 图标
+  install -Dm644 "$srcdir/modu-256.png" \
+    "$pkgdir/usr/share/icons/hicolor/256x256/apps/modu.png"
+  install -Dm644 "$srcdir/modu-128.png" \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/modu.png"
+  install -Dm644 "$srcdir/modu-64.png" \
+    "$pkgdir/usr/share/icons/hicolor/64x64/apps/modu.png"
+  install -Dm644 "$srcdir/modu-48.png" \
+    "$pkgdir/usr/share/icons/hicolor/48x48/apps/modu.png"
+
+  # 文档
+  install -Dm644 "$srcdir/README.md" "$pkgdir/usr/share/doc/modu/README.md"
+}

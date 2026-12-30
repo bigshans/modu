@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=墨读RSS
+Name[en]=Modu RSS
+GenericName=RSS 阅读器
+GenericName[en]=RSS Reader
+Comment=抓取正文并翻译的 RSS 阅读器
+Comment[en]=RSS reader with full-text extraction and translation
+Exec=modu %U
+Icon=modu
+Terminal=false
+Categories=Network;News;
+Keywords=RSS;Atom;Feed;Reader;阅读;
+StartupWMClass=com.aerian.rss_reader
