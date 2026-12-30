@@ -42,7 +42,25 @@ jobs:
           $zip = "dist/modu-$($version[0])-windows-x64.zip"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path 'build\windows\x64\runner\Release\*' -DestinationPath $zip
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+      - name: Package installer
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
+            "C:\Program Files\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "未找到 ISCC.exe" }
+          $version = (Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim() -split '\+'
+          & $iscc "/DAppVersion=$($version[0])" "/DOutputVersion=$($version[0])" "packaging\windows\modu.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: modu-windows-x64
-          path: dist/modu-*-windows-x64.zip
+          path: |
+            dist/modu-*-windows-x64.zip
+            dist/modu-*-windows-x64-setup.exe
