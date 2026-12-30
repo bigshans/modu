@@ -31,7 +31,8 @@ jobs:
       - name: Install packaging tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev rpm fuse libfuse2
+          sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev rpm fuse libfuse2 \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
           curl -fsSL -o /tmp/appimagetool.AppImage \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool.AppImage
