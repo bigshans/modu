@@ -39,7 +39,7 @@ jobs:
           (cd /tmp/wayland-1.23.0 && meson setup build --prefix=/usr/local -Ddocumentation=false && ninja -C build && sudo ninja -C build install)
           curl -fsSL -o /tmp/protocols.tar.xz https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.41/downloads/wayland-protocols-1.41.tar.xz
           tar -xJf /tmp/protocols.tar.xz -C /tmp
-          (cd /tmp/wayland-protocols-1.41 && meson setup build --prefix=/usr/local && ninja -C build install)
+          (cd /tmp/wayland-protocols-1.41 && meson setup build --prefix=/usr/local && sudo ninja -C build install)
           sudo ldconfig
           curl -fsSL -o /tmp/appimagetool.AppImage \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
