@@ -1,6 +1,6 @@
 # 墨读RSS（modu）
 
-[![CI](https://github.com/bigshans/modu/actions/workflows/ci.yml/badge.svg)](https://github.com/bigshans/modu/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/bigshans/modu/ci.yml?branch=master&label=CI)](https://github.com/bigshans/modu/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/bigshans/modu?display_name=tag)](https://github.com/bigshans/modu/releases/latest)
 [![Stars](https://img.shields.io/github/stars/bigshans/modu)](https://github.com/bigshans/modu/stargazers)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20Android-blue)](#下载与运行)
