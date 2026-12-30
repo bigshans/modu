@@ -32,15 +32,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev rpm fuse libfuse2 \
-            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev meson ninja-build libffi-dev
           # wayland_native_view 需要较新的 wayland-client / wayland-protocols / pixman（Ubuntu 22.04 太旧）
-          sudo apt-get install -y libwayland-dev libpixman-1-dev wayland-protocols || true
           curl -fsSL -o /tmp/wayland.tar.xz https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.0/downloads/wayland-1.23.0.tar.xz
           tar -xJf /tmp/wayland.tar.xz -C /tmp
-          (cd /tmp/wayland-1.23.0 && ./configure --prefix=/usr/local && make -j$(nproc) && sudo make install)
+          (cd /tmp/wayland-1.23.0 && meson setup build --prefix=/usr/local -Ddocumentation=false && ninja -C build && sudo ninja -C build install)
           curl -fsSL -o /tmp/protocols.tar.xz https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.41/downloads/wayland-protocols-1.41.tar.xz
           tar -xJf /tmp/protocols.tar.xz -C /tmp
-          (cd /tmp/wayland-protocols-1.41 && ./configure --prefix=/usr/local && sudo make install)
+          (cd /tmp/wayland-protocols-1.41 && meson setup build --prefix=/usr/local && ninja -C build install)
           sudo ldconfig
           curl -fsSL -o /tmp/appimagetool.AppImage \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
