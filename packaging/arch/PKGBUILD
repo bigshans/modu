@@ -16,7 +16,7 @@ pkgver=1.1.5
 pkgrel=1
 pkgdesc="墨读RSS：跨平台 RSS 阅读器（正文提取 + 翻译）"
 arch=('x86_64')
-url="https://github.com/aerian/modu"
+url="https://github.com/bigshans/modu"
 license=('MIT')
 # GTK 一系由 gtk3 带出来，这里把直接链接到的库都写上
 depends=(
