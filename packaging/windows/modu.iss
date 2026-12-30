@@ -8,7 +8,7 @@
 ; 安装后：开始菜单 / 可选桌面快捷方式，控制面板「应用和功能」里有卸载项。
 
 #ifndef AppVersion
-  #define AppVersion "1.1.4"
+  #define AppVersion "1.1.5"
 #endif
 #ifndef OutputVersion
   #define OutputVersion AppVersion

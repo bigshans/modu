@@ -57,7 +57,7 @@ PowerShell 里跑：
 
 ```bash
 ./build.sh arch
-sudo pacman -U dist/modu-1.1.4-1-x86_64.pkg.tar.zst
+sudo pacman -U dist/modu-1.1.5-1-x86_64.pkg.tar.zst
 ```
 
 装完之后：命令行 `modu`，应用菜单里叫「墨读RSS」，文件都在 `/opt/modu`。

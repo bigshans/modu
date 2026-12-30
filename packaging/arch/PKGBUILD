@@ -12,7 +12,7 @@
 #   makepkg -f
 #
 pkgname=modu
-pkgver=1.1.4
+pkgver=1.1.5
 pkgrel=1
 pkgdesc="墨读RSS：跨平台 RSS 阅读器（正文提取 + 翻译）"
 arch=('x86_64')
