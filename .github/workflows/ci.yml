@@ -92,7 +92,11 @@ jobs:
           dpkg-deb --build --root-owner-group "$STAGE" "dist/modu-$VER-linux-x64.deb"
 
           # RPM：同样布局，用 fpm 风格手写 spec
-          tar -czf "$RUNNER_TEMP/rpmbuild/SOURCES/modu-$VER.tar.gz" -C "$STAGE" .
+          # RPM 源包去掉 DEBIAN 元数据
+          RPM_STAGE="$RUNNER_TEMP/rpm-stage"
+          cp -a "$STAGE/." "$RPM_STAGE/"
+          rm -rf "$RPM_STAGE/DEBIAN"
+          tar -czf "$RUNNER_TEMP/rpmbuild/SOURCES/modu-$VER.tar.gz" -C "$RPM_STAGE" .
           cat > "$RUNNER_TEMP/rpmbuild/modu.spec" <<EOF
           Name: modu
           Version: $VER
