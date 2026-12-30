@@ -1,8 +1,8 @@
 # 墨读RSS（modu）
 
-[![CI](https://img.shields.io/github/actions/workflow/status/bigshans/modu/ci.yml?branch=master&label=CI)](https://github.com/bigshans/modu/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/bigshans/modu?display_name=tag)](https://github.com/bigshans/modu/releases/latest)
-[![Stars](https://img.shields.io/github/stars/bigshans/modu)](https://github.com/bigshans/modu/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/bigshans/modu/ci.yml?branch=master&label=CI&cacheSeconds=300)](https://github.com/bigshans/modu/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/bigshans/modu?display_name=tag&cacheSeconds=300)](https://github.com/bigshans/modu/releases/latest)
+[![Stars](https://img.shields.io/github/stars/bigshans/modu?cacheSeconds=300)](https://github.com/bigshans/modu/stargazers)
 [![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20Android-blue)](#下载与运行)
 
 Linux / Windows 桌面 + Android 的 RSS 阅读器，Flutter 单套界面。**把正文干净地抓下来，整篇翻译，读得舒服。**
