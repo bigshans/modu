@@ -20,7 +20,7 @@ jobs:
       - run: flutter test
 
   windows:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -29,7 +29,12 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build windows --release
+      - name: Build Windows
+        shell: pwsh
+        run: |
+          # webview_all_windows 用到的 <experimental/coroutine> 在新版 MSVC 里会触发 STL1011 静态断言
+          $env:CL = "/D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS"
+          flutter build windows --release
       - name: Package zip
         shell: pwsh
         run: |
