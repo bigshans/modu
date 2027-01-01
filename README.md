@@ -15,6 +15,18 @@ Linux / Windows 桌面 + Android 的 RSS 阅读器，Flutter 单套界面。**�
 - **局域网同步**：扫码传订阅、正文、已读与收藏，两边各自挑要收下的内容
 - **桌面体验**：响应式三栏 / 两栏、常驻托盘、单实例、快捷键；Android 由 WorkManager 后台更新并通知
 
+## 界面实拍
+
+以下均为本机真实运行截图（Linux 桌面版 + Android 版）。
+
+| 三栏阅读 · 正文提取 | AI 摘要 |
+| --- | --- |
+| ![三栏阅读](docs/images/reader.png) | ![AI 摘要](docs/images/summary.png) |
+
+| 深色模式 | 局域网同步（桌面 + 手机） |
+| --- | --- |
+| ![深色模式](docs/images/dark.png) | ![局域网同步](docs/images/lan-sync.png) ![手机局域网同步](docs/images/lan-phone.png) |
+
 ## 下载与运行
 
 直接到 [Releases](https://github.com/bigshans/modu/releases/latest) 拿对应平台的安装包：
