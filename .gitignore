@@ -56,3 +56,6 @@ android/build/
 
 # FVM Version Cache
 .fvm/
+
+# 宣传片素材与渲染产物，不进版本库
+promo/

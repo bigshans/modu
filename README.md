@@ -19,12 +19,14 @@ Linux / Windows 桌面 + Android 的 RSS 阅读器，Flutter 单套界面。**�
 
 直接到 [Releases](https://github.com/bigshans/modu/releases/latest) 拿对应平台的安装包：
 
+每个版本（[全部 Releases](https://github.com/bigshans/modu/releases)）都附有各平台安装包：
+
 | 平台 | 产物 |
 | --- | --- |
 | Arch Linux | `modu-<版本>-1-x86_64.pkg.tar.zst` |
-| Linux 通用 | `modu-<版本>-linux-x64.tar.gz` |
-| Android | 分 ABI 或 universal APK |
-| Windows | 源码 + `build.ps1` 构建，见 [功能与构建详解](docs/FEATURES.md#windows-构建) |
+| Linux 通用 | `modu-<版本>-linux-x64.AppImage` / `.deb` / `.rpm` / `.tar.gz` |
+| Windows | `modu-<版本>-windows-x64-setup.exe`（安装版）/ `modu-<版本>-windows-x64.zip`（免安装） |
+| Android | `modu-<版本>-arm64-v8a.apk` / `armeabi-v7a.apk` / `x86_64.apk` / `universal.apk` |
 | 从源码跑 | `flutter pub get && flutter run -d linux` |
 
 ## 功能与构建详解
