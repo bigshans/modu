@@ -15,6 +15,54 @@ permissions:
   contents: write
 
 jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Configure Android release signing
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/modu"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$HOME/.config/modu/modu-release.jks"
+          chmod 600 "$HOME/.config/modu/modu-release.jks"
+          printf '%s\n' "$KEY_PROPERTIES" > "$HOME/.config/modu/key.properties"
+          sed -i "s|^storeFile=.*|storeFile=$HOME/.config/modu/modu-release.jks|" "$HOME/.config/modu/key.properties"
+          chmod 600 "$HOME/.config/modu/key.properties"
+      - run: flutter pub get
+      - name: Build split APKs
+        run: flutter build apk --release --split-per-abi
+      - name: Build universal APK
+        run: flutter build apk --release
+      - name: Collect APK assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/modu-nightly-$abi.apk"
+          done
+          cp build/app/outputs/flutter-apk/app-release.apk dist/modu-nightly-universal.apk
+          ls -lh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modu-nightly-android
+          path: dist/modu-nightly-*.apk
+
   linux:
     runs-on: ubuntu-24.04
     steps:
@@ -195,7 +243,7 @@ jobs:
             dist/modu-nightly-windows-x64-setup.exe
 
   publish:
-    needs: [linux, windows]
+    needs: [android, linux, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
