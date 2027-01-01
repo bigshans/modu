@@ -1,0 +1,224 @@
+name: Nightly
+
+# 每天从 dev 分支构建夜间包，发布到滚动预发布 tag `nightly`。
+# 不触碰 v* 正式版本 tag / release，也不会把 nightly 设为 Latest。
+on:
+  schedule:
+    - cron: '0 19 * * *' # 03:00 北京时间
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libx11-dev libxi-dev rpm fuse libfuse2 \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev meson ninja-build libffi-dev
+          curl -fsSL -o /tmp/wayland.tar.xz https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.0/downloads/wayland-1.23.0.tar.xz
+          tar -xJf /tmp/wayland.tar.xz -C /tmp
+          (cd /tmp/wayland-1.23.0 && meson setup build --prefix=/usr/local -Ddocumentation=false && ninja -C build && sudo ninja -C build install)
+          curl -fsSL -o /tmp/protocols.tar.xz https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.41/downloads/wayland-protocols-1.41.tar.xz
+          tar -xJf /tmp/protocols.tar.xz -C /tmp
+          (cd /tmp/wayland-protocols-1.41 && meson setup build --prefix=/usr/local && sudo ninja -C build install)
+          sudo ldconfig
+          curl -fsSL -o /tmp/appimagetool.AppImage \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool.AppImage
+          /tmp/appimagetool.AppImage --appimage-extract >/dev/null
+          sudo mv squashfs-root /opt/appimagetool
+          sudo ln -sf /opt/appimagetool/AppRun /usr/local/bin/appimagetool
+      - run: flutter pub get
+      - name: Build Linux release
+        run: flutter build linux --release
+      - name: Package deb / rpm / AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER=$(awk -F': ' '/^version:/{print $2; exit}' pubspec.yaml | tr -d '[:space:]' | cut -d+ -f1)
+          ARCH=x86_64
+          STAGE="$RUNNER_TEMP/modu-stage"
+          BUNDLE="build/linux/x64/release/bundle"
+          mkdir -p dist "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" \
+                   "$STAGE/usr/share/icons/hicolor/256x256/apps" \
+                   "$STAGE/usr/share/icons/hicolor/48x48/apps" \
+                   "$STAGE/usr/share/icons/hicolor/64x64/apps" \
+                   "$STAGE/usr/share/icons/hicolor/128x128/apps" \
+                   "$STAGE/usr/lib/modu" "$RUNNER_TEMP/rpmbuild/SOURCES"
+
+          cp -a "$BUNDLE/." "$STAGE/usr/lib/modu/"
+          cat > "$STAGE/usr/bin/modu" <<'EOF'
+          #!/bin/sh
+          exec /usr/lib/modu/modu "$@"
+          EOF
+          chmod 755 "$STAGE/usr/bin/modu"
+          install -m 644 packaging/arch/modu.desktop "$STAGE/usr/share/applications/modu.desktop"
+          install -m 644 packaging/arch/icons/modu-256.png "$STAGE/usr/share/icons/hicolor/256x256/apps/modu.png"
+          for s in 48 64 128; do
+            install -m 644 "packaging/arch/icons/modu-$s.png" \
+              "$STAGE/usr/share/icons/hicolor/${s}x${s}/apps/modu.png"
+          done
+
+          cat > "$STAGE/DEBIAN/control" <<EOF
+          Package: modu
+          Version: $VER
+          Section: net
+          Priority: optional
+          Architecture: amd64
+          Maintainer: aerian <wo199710@hotmail.com>
+          Description: 墨读RSS - 抓取正文并翻译的 RSS 阅读器
+           Linux / Windows / Android cross-platform RSS reader with full-text extraction and translation.
+          EOF
+          dpkg-deb --build --root-owner-group "$STAGE" "dist/modu-$VER-linux-x64.deb"
+
+          RPM_STAGE="$RUNNER_TEMP/rpm-stage"
+          cp -a "$STAGE/." "$RPM_STAGE/"
+          rm -rf "$RPM_STAGE/DEBIAN"
+          tar -czf "$RUNNER_TEMP/rpmbuild/SOURCES/modu-$VER.tar.gz" -C "$RPM_STAGE" .
+          cat > "$RUNNER_TEMP/rpmbuild/modu.spec" <<EOF
+          Name: modu
+          Version: $VER
+          Release: 1
+          Summary: 墨读RSS - 抓取正文并翻译的 RSS 阅读器
+          License: MIT
+          URL: https://github.com/bigshans/modu
+          Source0: modu-$VER.tar.gz
+          BuildArch: x86_64
+          Requires: gtk3, libX11, libXi, webkit2gtk4.1
+
+          %description
+          Linux / Windows / Android cross-platform RSS reader with full-text extraction and translation.
+
+          %install
+          mkdir -p %{buildroot}
+          tar -xzf %{SOURCE0} -C %{buildroot}/
+
+          %files
+          /usr/bin/modu
+          /usr/lib/modu
+          /usr/share/applications/modu.desktop
+          /usr/share/icons/hicolor
+          EOF
+          rpmbuild --define "_topdir $RUNNER_TEMP/rpmbuild" -bb "$RUNNER_TEMP/rpmbuild/modu.spec"
+          cp "$RUNNER_TEMP/rpmbuild/RPMS/$ARCH/"modu-$VER-*.rpm "dist/modu-$VER-linux-x64.rpm"
+
+          AI="$RUNNER_TEMP/AppDir"
+          mkdir -p "$AI/usr/bin" "$AI/usr/share/applications" "$AI/usr/share/icons/hicolor/256x256/apps"
+          cp -a "$BUNDLE/." "$AI/usr/bin/"
+          install -m 644 packaging/arch/modu.desktop "$AI/usr/share/applications/modu.desktop"
+          install -m 644 packaging/arch/icons/modu-256.png "$AI/usr/share/icons/hicolor/256x256/apps/modu.png"
+          cp packaging/arch/icons/modu-256.png "$AI/modu.png"
+          ln -sf usr/share/applications/modu.desktop "$AI/modu.desktop"
+          ln -sf usr/bin/modu "$AI/AppRun"
+          ARCH=x86_64 appimagetool "$AI" "dist/modu-$VER-linux-x64.AppImage"
+
+          ls -lh dist/modu-$VER-linux-x64.*
+      - name: Rename nightly assets
+        shell: bash
+        run: |
+          cd dist
+          for f in modu-*-linux-x64.deb; do mv "$f" modu-nightly-linux-x64.deb; done
+          for f in modu-*-linux-x64.rpm; do mv "$f" modu-nightly-linux-x64.rpm; done
+          for f in modu-*-linux-x64.AppImage; do mv "$f" modu-nightly-linux-x64.AppImage; done
+          ls -lh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modu-nightly-linux
+          path: |
+            dist/modu-nightly-linux-x64.deb
+            dist/modu-nightly-linux-x64.rpm
+            dist/modu-nightly-linux-x64.AppImage
+
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build Windows
+        shell: pwsh
+        run: |
+          $env:CL = "/D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS"
+          flutter build windows --release
+      - name: Package zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path 'build\windows\x64\runner\Release\*' -DestinationPath "dist/modu-nightly-windows-x64.zip"
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+      - name: Package installer
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe",
+            "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
+            "C:\Program Files\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "未找到 ISCC.exe" }
+          $version = (Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim() -split '\+'
+          & $iscc "/DAppVersion=$($version[0])" "/DOutputVersion=nightly" "packaging\windows\modu.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (Test-Path "dist/modu-nightly-windows-x64-setup.exe") { exit 0 }
+          $exe = Get-ChildItem dist -Filter '*setup.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $exe) { throw "未找到安装包产物" }
+          Move-Item $exe.FullName "dist/modu-nightly-windows-x64-setup.exe" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modu-nightly-windows
+          path: |
+            dist/modu-nightly-windows-x64.zip
+            dist/modu-nightly-windows-x64-setup.exe
+
+  publish:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modu-nightly-*
+          path: dist
+          merge-multiple: true
+      - name: Publish rolling nightly prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse --short HEAD)
+          FULL_SHA=$(git rev-parse HEAD)
+          DATE=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M CST')
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly dist/* \
+            --target "$FULL_SHA" \
+            --title "Nightly (dev @ $SHA)" \
+            --prerelease \
+            --latest=false \
+            --notes "dev 分支自动夜间构建：$DATE，commit $SHA"
+          ls -lh dist
